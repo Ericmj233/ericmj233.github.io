@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check nfc/marvel/player-v1/player.js
+      - run: node --check nfc/release/nfc/marvel/player-v1/player.js
       - run: node nfc/check-routes.mjs

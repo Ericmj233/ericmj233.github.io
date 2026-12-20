@@ -1,14 +1,10 @@
 {
   "左上圆标": "NFC",
-  "系列名": "MARVEL",
-  "左上副标题": "PERSONAL MUSIC",
-  "右上角": "PRIVATE ARCHIVE",
-  "款式行": "{系列} / {编号} · {款式}",
-  "浏览器标题": "{曲名} · NFC MUSIC",
-  "默认专辑行": "MARVEL · NFC MUSIC COLLECTION",
+  "左上文案": "FOR YOU, FOR ALL OF US.",
+  "右上角": "MUSIC COLLECTION",
   "播放键旁第一行": "轻触播放",
   "播放键旁第二行": "让这首歌开始",
-  "卡片底部": "ONE TOKEN · ONE SOUND",
+  "卡片底部": "",
   "左下角": "SCANNED WITH NFC",
   "右下角": "AN UNOFFICIAL FAN PROJECT",
   "连接中": "正在连接音乐…",
@@ -26,5 +22,6 @@
   "徽章说明": "徽章图案",
   "播放中按键提示": "轻触暂停",
   "暂停后按键提示": "继续播放",
-  "结束后按键提示": "重新播放"
+  "结束后按键提示": "重新播放",
+  "浏览器标题": "{曲名} · NFC MUSIC"
 }

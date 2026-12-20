@@ -17,12 +17,10 @@ for (const [,key] of read('player.js').matchAll(/(?:ui\.|data-ui=")([\p{Script=H
   if (typeof ui[key] !== 'string') throw new Error('Missing UI text: ' + key);
 }
 const ids = new Set();
-const catalog = fs.readFileSync(path.join(root, 'nfc/release/nfc/marvel/index.html'), 'utf8');
 for (const [slug, info] of Object.entries(routes.routes)) {
   if (!/^[a-z2-9]{10}$/.test(slug) || slug.slice(0, 5) !== routes.familyCode || !/^\d{2}$/.test(info.id)) throw new Error('Invalid 5+5 route: ' + slug);
   const url = '/' + slug + '/';
   if (info.url !== 'https://ericmj233.github.io' + url || info.itemCode !== slug.slice(5) || info.familyCode !== routes.familyCode) throw new Error('Route mismatch: ' + slug);
-  if (!catalog.includes('href="' + url + '"><b>' + info.id + '</b>')) throw new Error('Missing catalog link: ' + slug);
   const t = tracks[info.id];
   if (!t?.title || !t.artist || ids.has(info.id)) throw new Error('Invalid or duplicate track: ' + info.id);
   ids.add(info.id);

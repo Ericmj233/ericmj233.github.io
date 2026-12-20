@@ -22,13 +22,13 @@
       $('app').textContent = ui.曲目配置错误;
       return;
     }
-    const fields = {系列: ui.系列名, 编号: id, 款式: t.name, 曲名: t.title, 艺人: t.artist};
+    const fields = {曲名: t.title, 艺人: t.artist, 英文名: t.english || t.name};
     const format = str => str.replace(/\{([^{}]+)\}/g, (key, name) => fields[name] ?? key);
     document.title = format(ui.浏览器标题);
     // Only the static layout is HTML. Editable text is always inserted as plain text.
     $('app').innerHTML = `
       <header class="top">
-        <div class="brand"><span class="mark" data-ui="左上圆标"></span><span data-ui="系列名"></span><span data-ui="左上副标题"></span></div>
+        <div class="brand"><span class="mark" data-ui="左上圆标"></span><span data-ui="左上文案"></span></div>
         <div class="live"><i class="dot"></i><span data-ui="右上角"></span></div>
       </header>
       <section class="card">
@@ -36,8 +36,7 @@
           <div class="record" id="record"><div class="art"><img id="cover" alt=""><span class="spindle"></span></div></div>
         </div></div>
         <div class="side">
-          <div class="eyebrow" id="number"></div>
-          <h1 id="title"></h1><div class="artist" id="artist"></div><div class="album" id="album"></div>
+          <h1 id="title"></h1><div class="artist" id="artist"></div>
           <div class="rule"></div><div class="status" id="status" role="status" aria-live="polite"></div>
           <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div>
           <div class="controls">
@@ -51,10 +50,9 @@
       <footer class="foot"><span data-ui="左下角"></span><span data-ui="右下角"></span></footer>
       <audio class="audio" id="audio" preload="auto" autoplay playsinline></audio>`;
     document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = ui[el.dataset.ui]; });
-    $('number').textContent = format(ui.款式行);
     $('title').textContent = t.title;
     $('artist').textContent = t.artist;
-    $('album').textContent = t.album || ui.默认专辑行;
+    document.querySelector('.signature [data-ui="卡片底部"]').textContent = format(ui.卡片底部 || '{英文名}');
     $('badge').alt = ui.徽章说明;
     $('badge').src = mediaURL(t.badge);
     $('cover').alt = ui.封面说明;
