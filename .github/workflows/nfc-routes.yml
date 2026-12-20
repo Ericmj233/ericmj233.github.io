@@ -1,20 +1,10 @@
 name: Validate NFC routes
 on:
   pull_request:
-    paths:
-      - 'nfc/routes-*.json'
-      - 'nfc/check-routes.mjs'
-      - 'nfc/**/index.html'
-      - '*/index.html'
-      - '.github/workflows/nfc-routes.yml'
   push:
     branches: [main]
-    paths:
-      - 'nfc/routes-*.json'
-      - 'nfc/check-routes.mjs'
-      - 'nfc/**/index.html'
-      - '*/index.html'
-      - '.github/workflows/nfc-routes.yml'
+permissions:
+  contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -24,5 +14,6 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+      - run: node --check nfc/marvel/player-v1/player.js
       - run: node nfc/check-routes.mjs
