@@ -1,0 +1,98 @@
+{
+  "01": {
+    "name": "复联",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/01.mp3",
+    "cover": "media/01-cover.jpg"
+  },
+  "02": {
+    "name": "X战警",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/02.mp3",
+    "cover": "media/02-cover.jpg"
+  },
+  "03": {
+    "name": "神奇四侠",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/03.mp3",
+    "cover": "media/03-cover.jpg"
+  },
+  "04": {
+    "name": "钢铁侠 A",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/04.mp3",
+    "cover": "media/04-cover.jpg"
+  },
+  "05": {
+    "name": "钢铁侠 B",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/05.mp3",
+    "cover": "media/05-cover.jpg"
+  },
+  "06": {
+    "name": "美国队长",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/06.mp3",
+    "cover": "media/06-cover.jpg"
+  },
+  "07": {
+    "name": "洛基",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/07.mp3",
+    "cover": "media/07-cover.jpg"
+  },
+  "08": {
+    "name": "TVA",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/08.mp3",
+    "cover": "media/08-cover.jpg"
+  },
+  "09": {
+    "name": "雷神",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/09.mp3",
+    "cover": "media/09-cover.jpg"
+  },
+  "10": {
+    "name": "蜘蛛侠",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/10.mp3",
+    "cover": "media/10-cover.jpg"
+  },
+  "11": {
+    "name": "神盾局",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/11.mp3",
+    "cover": "media/11-cover.jpg"
+  },
+  "12": {
+    "name": "死侍与金刚狼",
+    "title": "",
+    "artist": "",
+    "album": "",
+    "audio": "media/12.mp3",
+    "cover": "media/12-cover.jpg"
+  }
+}
