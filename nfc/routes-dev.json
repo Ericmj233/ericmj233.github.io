@@ -1,0 +1,91 @@
+{
+  "mode": "development",
+  "format": "family-code(5)+item-code(5)",
+  "familyCode": "n32s3",
+  "routes": {
+    "n32s3ghypk": {
+      "id": "01",
+      "name": "复联",
+      "familyCode": "n32s3",
+      "itemCode": "ghypk",
+      "url": "https://ericmj233.github.io/n32s3ghypk/"
+    },
+    "n32s3k538k": {
+      "id": "02",
+      "name": "X战警",
+      "familyCode": "n32s3",
+      "itemCode": "k538k",
+      "url": "https://ericmj233.github.io/n32s3k538k/"
+    },
+    "n32s3py4sw": {
+      "id": "03",
+      "name": "神奇四侠",
+      "familyCode": "n32s3",
+      "itemCode": "py4sw",
+      "url": "https://ericmj233.github.io/n32s3py4sw/"
+    },
+    "n32s3u5ph5": {
+      "id": "04",
+      "name": "钢铁侠 A",
+      "familyCode": "n32s3",
+      "itemCode": "u5ph5",
+      "url": "https://ericmj233.github.io/n32s3u5ph5/"
+    },
+    "n32s3nap85": {
+      "id": "05",
+      "name": "钢铁侠 B",
+      "familyCode": "n32s3",
+      "itemCode": "nap85",
+      "url": "https://ericmj233.github.io/n32s3nap85/"
+    },
+    "n32s36r9sr": {
+      "id": "06",
+      "name": "美国队长",
+      "familyCode": "n32s3",
+      "itemCode": "6r9sr",
+      "url": "https://ericmj233.github.io/n32s36r9sr/"
+    },
+    "n32s3vnqq9": {
+      "id": "07",
+      "name": "洛基",
+      "familyCode": "n32s3",
+      "itemCode": "vnqq9",
+      "url": "https://ericmj233.github.io/n32s3vnqq9/"
+    },
+    "n32s375fhr": {
+      "id": "08",
+      "name": "TVA",
+      "familyCode": "n32s3",
+      "itemCode": "75fhr",
+      "url": "https://ericmj233.github.io/n32s375fhr/"
+    },
+    "n32s3cg4px": {
+      "id": "09",
+      "name": "雷神",
+      "familyCode": "n32s3",
+      "itemCode": "cg4px",
+      "url": "https://ericmj233.github.io/n32s3cg4px/"
+    },
+    "n32s37usb5": {
+      "id": "10",
+      "name": "蜘蛛侠",
+      "familyCode": "n32s3",
+      "itemCode": "7usb5",
+      "url": "https://ericmj233.github.io/n32s37usb5/"
+    },
+    "n32s3nsea7": {
+      "id": "11",
+      "name": "神盾局特工",
+      "familyCode": "n32s3",
+      "itemCode": "nsea7",
+      "url": "https://ericmj233.github.io/n32s3nsea7/"
+    },
+    "n32s3v46kv": {
+      "id": "12",
+      "name": "死侍与金刚狼",
+      "familyCode": "n32s3",
+      "itemCode": "v46kv",
+      "url": "https://ericmj233.github.io/n32s3v46kv/"
+    }
+  }
+}
