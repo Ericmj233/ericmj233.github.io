@@ -9,7 +9,7 @@ if (!fs.existsSync(releasePath)) throw new Error('Missing routes-release.json. K
 const release = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
 if (!['development', 'released'].includes(release.mode)) throw new Error('Invalid routes-release.json mode');
 if (routes.mode !== 'development' || !routes.routes || Object.keys(routes.routes).length !== 12) throw new Error('Expected 12 development route mappings');
-const base = path.join(root, 'nfc', 'marvel', 'player-v1');
+const base = path.join(root, 'nfc', 'release', 'nfc', 'marvel', 'player-v1');
 const read = file => fs.readFileSync(path.join(base, file), 'utf8');
 const tracks = JSON.parse(read('tracks.json'));
 const ui = JSON.parse(read('ui.json'));
@@ -17,7 +17,7 @@ for (const [,key] of read('player.js').matchAll(/(?:ui\.|data-ui=")([\p{Script=H
   if (typeof ui[key] !== 'string') throw new Error('Missing UI text: ' + key);
 }
 const ids = new Set();
-const catalog = fs.readFileSync(path.join(root, 'nfc/marvel/index.html'), 'utf8');
+const catalog = fs.readFileSync(path.join(root, 'nfc/release/nfc/marvel/index.html'), 'utf8');
 for (const [slug, info] of Object.entries(routes.routes)) {
   if (!/^[a-z2-9]{10}$/.test(slug) || slug.slice(0, 5) !== routes.familyCode || !/^\d{2}$/.test(info.id)) throw new Error('Invalid 5+5 route: ' + slug);
   const url = '/' + slug + '/';
