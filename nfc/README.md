@@ -1,8 +1,8 @@
 # NFC route protection
 
-Use `nfc/release/` as the organized source for public web files. The Pages workflow deploys the contents of that folder as the domain root, preserving a simple one-segment NFC path such as `https://ericmj233.github.io/n32s3ghypk/` even though the source is nested in the repository.
+Use `nfc/release/` as the organized source for public web files. The Pages workflow deploys the contents of that folder as the domain root, preserving a simple one-segment NFC path such as `https://ericmj233.github.io/m616tsghypk/` even though the source is nested in the repository. The current development format is a six-character family code plus a five-character item code.
 
-The current stage is intentionally `development`. `routes-dev.json` is editable; it maps each opaque 10-character path to one style. The route directories live in `nfc/release/<slug>/`. Existing `/nfc/marvel/01/` through `/12/` paths still serve the older redirect pages.
+The current stage is intentionally `development`. `routes-dev.json` is editable; it maps each opaque 11-character path to one style. The route directories live in `nfc/release/<slug>/`. The obsolete NetEase redirect pages have been removed.
 
 ## Freeze a release later
 

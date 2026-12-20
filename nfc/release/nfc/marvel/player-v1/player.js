@@ -83,6 +83,7 @@
       $('status').classList.toggle('error', error);
       $('icon').setAttribute('d', playing ? 'M7 5h4v14H7zm6 0h4v14h-4z' : 'M8 5v14l11-7z');
       play.setAttribute('aria-label', playing ? ui.暂停按钮 : ui.播放按钮);
+      if (playing) $('record').classList.add('spinning');
       $('record').classList.toggle('playing', playing);
     }
     async function start() {

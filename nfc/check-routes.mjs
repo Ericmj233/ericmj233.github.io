@@ -18,9 +18,9 @@ for (const [,key] of read('player.js').matchAll(/(?:ui\.|data-ui=")([\p{Script=H
 }
 const ids = new Set();
 for (const [slug, info] of Object.entries(routes.routes)) {
-  if (!/^[a-z2-9]{10}$/.test(slug) || slug.slice(0, 5) !== routes.familyCode || !/^\d{2}$/.test(info.id)) throw new Error('Invalid 5+5 route: ' + slug);
+  if (!/^[a-z0-9]{11}$/.test(slug) || !/^[a-z0-9]{6}$/.test(routes.familyCode) || !/^[a-z2-9]{5}$/.test(info.itemCode) || slug.slice(0, 6) !== routes.familyCode || !/^\d{2}$/.test(info.id)) throw new Error('Invalid 6+5 route: ' + slug);
   const url = '/' + slug + '/';
-  if (info.url !== 'https://ericmj233.github.io' + url || info.itemCode !== slug.slice(5) || info.familyCode !== routes.familyCode) throw new Error('Route mismatch: ' + slug);
+  if (info.url !== 'https://ericmj233.github.io' + url || info.itemCode !== slug.slice(6) || info.familyCode !== routes.familyCode) throw new Error('Route mismatch: ' + slug);
   const t = tracks[info.id];
   if (!t?.title || !t.artist || ids.has(info.id)) throw new Error('Invalid or duplicate track: ' + info.id);
   ids.add(info.id);
