@@ -1,4 +1,18 @@
 {
-  "mode": "development",
-  "mappings": {}
+  "mode": "released",
+  "origin": "https://ericmj233.github.io",
+  "mappings": {
+    "m616tsghypk": "01",
+    "m616tsk538k": "02",
+    "m616tspy4sw": "03",
+    "m616tsu5ph5": "04",
+    "m616tsnap85": "05",
+    "m616ts6r9sr": "06",
+    "m616tsvnqq9": "07",
+    "m616ts75fhr": "08",
+    "m616tscg4px": "09",
+    "m616ts7usb5": "10",
+    "m616tsnsea7": "11",
+    "m616tsv46kv": "12"
+  }
 }

@@ -1,9 +1,11 @@
-# NFC route protection
+# NFC 已发放网址保护
 
-Use `nfc/release/` as the organized source for public web files. The Pages workflow deploys the contents of that folder as the domain root, preserving a simple one-segment NFC path such as `https://ericmj233.github.io/m616tsghypk/` even though the source is nested in the repository. The current development format is a six-character family code plus a five-character item code.
+首批 01–12 已送出，发放时的网站提交为 `7c0778a2d8c6cb3e23ccc0c2b189ec643822f244`。每枚徽章写入的是 `https://ericmj233.github.io/<11位编码>/`。保留原域名、完整路径、大小写、末尾斜杠和款式编号。不能将已发放地址用于其他款式。
 
-The current stage is intentionally `development`. `routes-dev.json` is editable; it maps each opaque 11-character path to one style. The route directories live in `nfc/release/<slug>/`. The obsolete NetEase redirect pages have been removed.
+- [发放记录](routes-release.json) 只允许追加，不能回退到开发模式。[网址明细](routes-dev.json) 沿用旧文件名，现有记录已锁定。增加款式时分配新路径和编号，保留全部旧条目和入口页。
+- Pages 从 `nfc/release/` 发布到域名根目录。保持 `nfc/release/<编码>/index.html` 及其实际指向的编号有效。维护播放器时可改样式、文案、歌曲、封面和同款徽章图，保留款式身份。不要改账户名、仓库名、Pages 域名或关闭托管。
+- 每次提交前在仓库根目录运行 `node nfc/check-routes.mjs`。破坏性验证仅限本地临时副本，禁止在已发布站点上试改。通过分支和拉取请求合并到 main，检查项为 `validate`。改动发放记录或校验配置本身不会触发 Pages 部署。
 
-## Freeze a release later
+## 发布与恢复
 
-Only when requested, switch `routes-release.json` to `released` and enter the issued path-to-style pairs in its append-only mappings. Then require pull requests and the route validation check on main, and disallow force pushes and deletion. This check is advisory until the branch rules are enabled. Keep a backup. GitHub Pages, the account, and domain hosting remain dependencies.
+仅在正式发布时合并 `nfc/release/` 内的修改。上线后逐条只读核对已发放网址，确认没有重定向、错款或缺失资源。若入口损坏，从最近的有效提交单独恢复对应文件，再走校验流程。保留后续批次，不要用旧版整库覆盖。仓库校验无法防止外部托管中断或账户设置变化。

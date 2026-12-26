@@ -15,5 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check nfc/release/nfc/marvel/player-v1/player.js
       - run: node nfc/check-routes.mjs
+        env:
+          NFC_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

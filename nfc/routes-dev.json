@@ -1,5 +1,5 @@
 {
-  "mode": "development",
+  "mode": "released",
   "format": "family-code(6)+item-code(5)",
   "familyCode": "m616ts",
   "routes": {
