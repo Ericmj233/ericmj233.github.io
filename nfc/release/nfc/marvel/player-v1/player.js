@@ -16,7 +16,7 @@
   // The media element keeps its native output until the audio context is running.
   function spectrum(audio, canvas) {
     const ctx = canvas.getContext('2d');
-    if (!ctx) return () => {};
+    if (!ctx) return { enable() {}, sync() {}, interrupted: () => false };
     const visual = canvas.parentElement;
     const rim = visual.querySelector('.rim');
     const quiet = matchMedia('(prefers-reduced-motion: reduce)');
@@ -76,7 +76,7 @@
       visual.style.setProperty('--beat', Math.min(1, bass / (count * .22)).toFixed(3));
     }
     function tick(time) {
-      if (audio.paused) return;
+      if (audio.paused || !visual.classList.contains('active')) return;
       if (time - last >= 30) {
         analyser.getByteFrequencyData(bins);
         hasSample = true;
@@ -90,7 +90,7 @@
       if (audio.ended || audio.error || quiet.matches) {
         hasSample = false;
         draw();
-      } else if (analyser && ac.state === 'running' && !audio.paused && !document.hidden) {
+      } else if (analyser && ac.state === 'running' && !audio.paused && !document.hidden && visual.classList.contains('active')) {
         frame = requestAnimationFrame(tick);
       }
       // Otherwise leave the last spectrum and halo on screen without sampling.
@@ -129,7 +129,7 @@
     for (const event of ['pause','ended','error']) audio.addEventListener(event, sync);
     document.addEventListener('visibilitychange', sync);
     quiet.addEventListener?.('change', () => audio.paused ? sync() : enable());
-    return enable;
+    return { enable, sync, interrupted: () => Boolean(analyser && ac.state !== 'running') };
   }
   async function init() {
     const [labels, tracks] = await Promise.allSettled([load('ui.json'), load('tracks.json')]);
@@ -183,7 +183,7 @@
     // Only the mobile layout preserves this line break.
     document.querySelector('.brand span').textContent = ui.左上文案.replace(/, +/, ',\n');
     $('brand').alt = ui.左上圆标;
-    $('brand').src = mediaURL('XPIECE.png');
+    $('brand').src = mediaURL('XPIECE-480.png');
     $('title').textContent = t.title;
     if (t.title.length > 26) $('title').classList.add('long');
     $('artist').textContent = t.artist;
@@ -200,56 +200,220 @@
     const paint = input => input.style.setProperty('--fill', input.value / input.max * 100 + '%');
     paint($('volume'));
     $('volume').oninput = e => { audio.volume = +e.target.value; paint(e.target); };
-    slider.oninput = () => {
-      paint(slider);
-      if (Number.isFinite(audio.duration)) audio.currentTime = slider.value / 1000 * audio.duration;
+    const card = document.querySelector('.card');
+    const meter = spectrum(audio, $('spectrum'));
+    const helper = document.querySelector('.helper');
+    const hint = helper.querySelector('span');
+    const visual = card.querySelector('.visual');
+    const messages = {
+      loading: ui.加载中, playing: ui.播放中, buffering: ui.缓冲中, seeking: ui.跳转中,
+      paused: ui.已暂停, ended: ui.已结束, blocked: ui.自动播放受限, error: ui.音频错误,
+      slow: ui.网络重试, interrupted: ui.恢复声音, retrying: ui.恢复中
     };
-    audio.ontimeupdate = audio.ondurationchange = () => {
-      if (audio.duration) slider.value = audio.currentTime / audio.duration * 1000;
+    const slowAfter = 20000;
+    let mode, wantsPlay = false, dragging = null, restore = null;
+    let lastPosition = 0, lastAdvance = 0, monitor, retryTimer, attempt = 0;
+    const durationKnown = () => Number.isFinite(audio.duration) && audio.duration > 0;
+    const retryable = () => ['error', 'slow', 'interrupted'].includes(mode);
+
+    function show(next) {
+      if (next === mode) return;
+      mode = next;
+      const moving = mode === 'playing';
+      const pauseButton = wantsPlay && !retryable();
+      card.dataset.state = mode;
+      card.classList.toggle('needs-tap', mode === 'blocked' || retryable());
+      hint.textContent = mode === 'interrupted' ? ui.恢复按钮 : retryable() ? ui.重试按钮 :
+        pauseButton ? ui.播放中按键提示 : audio.ended ? ui.结束后按键提示 :
+        audio.currentTime > 0 ? ui.暂停后按键提示 : ui.播放键旁第一行;
+      helper.querySelector('br').hidden = helper.lastElementChild.hidden = mode !== 'blocked';
+      $('status').textContent = messages[mode];
+      $('status').classList.toggle('error', mode === 'error');
+      $('icon').setAttribute('d', pauseButton ? 'M7 5h4v14H7zm6 0h4v14h-4z' : 'M8 5v14l11-7z');
+      play.setAttribute('aria-label', retryable() ? hint.textContent : pauseButton ? ui.暂停按钮 : ui.播放按钮);
+      if (moving) $('record').classList.add('spinning');
+      $('record').classList.toggle('playing', moving);
+      visual.classList.toggle('active', moving);
+      meter.sync();
+    }
+
+    // Paint actual ranges, including gaps left by seeking, below the mint progress.
+    function buffers() {
+      const stops = ['#243c43 0%'];
+      const ranges = audio.buffered;
+      for (let i = 0; durationKnown() && i < ranges.length; i++) {
+        const start = 100 * ranges.start(i) / audio.duration + '%';
+        const end = Math.min(100, 100 * ranges.end(i) / audio.duration) + '%';
+        stops.push('#243c43 ' + start, 'var(--loaded) ' + start, 'var(--loaded) ' + end, '#243c43 ' + end);
+      }
+      stops.push('#243c43 100%');
+      slider.style.setProperty('--ranges', 'linear-gradient(to right,' + stops.join(',') + ')');
+    }
+    function position() {
+      if (dragging !== null || restore !== null) return;
+      slider.disabled = !durationKnown();
+      slider.value = durationKnown() ? audio.currentTime / audio.duration * slider.max : 0;
       paint(slider);
       $('elapsed').textContent = clock(audio.currentTime);
       $('duration').textContent = clock(audio.duration);
-    };
-    const card = document.querySelector('.card');
-    const enableSpectrum = spectrum(audio, $('spectrum'));
-    const helper = document.querySelector('.helper');
-    const hint = helper.querySelector('span');
-    function state(message, playing = false, error = false, blocked = false) {
-      card.classList.toggle('needs-tap', blocked);
-      hint.textContent = playing ? ui.播放中按键提示 : audio.ended ? ui.结束后按键提示 :
-        audio.currentTime > 0 ? ui.暂停后按键提示 : ui.播放键旁第一行;
-      helper.querySelector('br').hidden = helper.lastElementChild.hidden = playing || audio.currentTime > 0;
-      $('status').textContent = message;
-      $('status').classList.toggle('error', error);
-      $('icon').setAttribute('d', playing ? 'M7 5h4v14H7zm6 0h4v14h-4z' : 'M8 5v14l11-7z');
-      play.setAttribute('aria-label', playing ? ui.暂停按钮 : ui.播放按钮);
-      if (playing) $('record').classList.add('spinning');
-      $('record').classList.toggle('playing', playing);
+      slider.setAttribute('aria-valuetext', clock(audio.currentTime) + ' / ' + clock(audio.duration));
     }
-    async function start() {
+    function resetClock() {
+      lastPosition = audio.currentTime;
+      lastAdvance = performance.now();
+    }
+    function check() {
+      position();
+      if (!wantsPlay || audio.error || audio.ended) return;
+      const idle = performance.now() - lastAdvance;
+      if (meter.interrupted()) {
+        show('interrupted');
+      } else if (!audio.paused && !audio.seeking && audio.readyState >= 3 && restore === null &&
+                 audio.currentTime > lastPosition + .001) {
+        resetClock();
+        clearTimeout(retryTimer);
+        show('playing');
+      } else if (idle >= slowAfter) {
+        show('slow');
+      } else if (idle >= 1500 && mode === 'playing') {
+        show('buffering');
+      }
+    }
+    function stop(reason) {
+      attempt++;
+      audio.autoplay = false;
+      wantsPlay = false;
+      clearInterval(monitor);
+      clearTimeout(retryTimer);
+      show(reason);
+    }
+    function seek(seconds) {
+      clearTimeout(retryTimer);
+      audio.currentTime = Math.min(seconds, audio.duration);
+      resetClock();
+      if (wantsPlay) show('seeking');
+      position();
+    }
+
+    // Preview locally during the gesture. Only commit a seek on release.
+    function preview(e) {
+      const rect = slider.getBoundingClientRect();
+      const x = (e.clientX - rect.left - 7.5) / Math.max(1, rect.width - 15);
+      slider.value = Math.round(Math.max(0, Math.min(1, x)) * slider.max);
+      paint(slider);
+      const time = clock(audio.duration * slider.value / slider.max);
+      $('elapsed').textContent = time;
+      slider.setAttribute('aria-valuetext', time + ' / ' + clock(audio.duration));
+    }
+    if (window.PointerEvent) {
+      slider.onpointerdown = e => {
+        if (!e.isPrimary || e.button !== 0 || slider.disabled) return;
+        e.preventDefault();
+        slider.focus({preventScroll:true});
+        slider.setPointerCapture(e.pointerId);
+        dragging = e.pointerId;
+        preview(e);
+      };
+      slider.onpointermove = e => { if (dragging === e.pointerId) preview(e); };
+      slider.onpointerup = e => {
+        if (dragging !== e.pointerId) return;
+        preview(e);
+        dragging = null;
+        if (durationKnown()) seek(audio.duration * slider.value / slider.max);
+      };
+      slider.onpointercancel = slider.onlostpointercapture = e => {
+        if (dragging === e.pointerId) { dragging = null; position(); }
+      };
+    }
+    slider.oninput = () => {
+      if (dragging === null && durationKnown()) seek(audio.duration * slider.value / slider.max);
+    };
+
+    async function start(reload = false) {
+      const token = ++attempt;
+      wantsPlay = true;
+      clearInterval(monitor);
+      monitor = setInterval(check, 250);
       try {
-        if (navigator.userActivation?.isActive) enableSpectrum();
-        if (audio.error) audio.load();
+        if (navigator.userActivation?.isActive || meter.interrupted()) meter.enable();
+        if (reload || audio.error) {
+          restore = restore ?? audio.currentTime;
+          slider.disabled = true;
+          audio.load();
+          buffers();
+        }
+        resetClock();
+        show(reload ? 'retrying' : 'loading');
         await audio.play();
       } catch (e) {
-        if (e.name === 'NotAllowedError') state(ui.自动播放受限, false, false, true);
-        else if (e.name !== 'AbortError') state(ui.音频错误, false, true);
+        if (token !== attempt) return;
+        if (e.name === 'NotAllowedError') stop('blocked');
+        else if (e.name !== 'AbortError') stop('error');
+      }
+    }
+    function activate() {
+      if (mode === 'slow') {
+        // Give the current request a chance to recover before discarding its buffer.
+        start();
+        show('retrying');
+        retryTimer = setTimeout(() => {
+          if (wantsPlay && mode !== 'playing' && !meter.interrupted()) start(true);
+        }, 1500);
+      } else if (retryable() || !wantsPlay) {
+        start(mode === 'error');
+      } else {
+        audio.pause();
+        stop('paused');
       }
     }
     card.addEventListener('click', event => {
       if (!card.classList.contains('needs-tap') || event.target.closest('button,input,a,.timeline')) return;
-      if (audio.paused && !window.getSelection()?.toString()) start();
+      if (!window.getSelection()?.toString()) activate();
     });
-    play.onclick = () => audio.paused ? start() : audio.pause();
-    audio.onplaying = () => {
-      audio.autoplay = false;
-      state(ui.播放中, true);
-      enableSpectrum();
+    play.onclick = activate;
+    audio.onloadedmetadata = () => {
+      if (restore !== null && durationKnown()) {
+        const seconds = restore;
+        restore = null;
+        if (seconds > 0) seek(seconds);
+      }
+      position();
+      buffers();
     };
-    audio.onpause = () => { if (!audio.error) state(ui.已暂停); };
-    audio.onended = () => state(ui.已结束);
-    audio.onerror = () => state(ui.音频错误, false, true);
-    state(ui.连接中);
+    audio.ondurationchange = () => { position(); buffers(); };
+    audio.onprogress = buffers;
+    audio.ontimeupdate = check;
+    audio.onwaiting = () => {
+      if (wantsPlay && !retryable() && mode !== 'retrying') {
+        show(audio.seeking ? 'seeking' : audio.currentTime > 0 ? 'buffering' : 'loading');
+      }
+    };
+    // A stalled download can still have enough buffered audio to play.
+    audio.onstalled = check;
+    audio.onseeked = () => {
+      resetClock();
+      position();
+      buffers();
+      if (wantsPlay && !retryable()) show('buffering');
+    };
+    audio.onplaying = () => {
+      if (audio.paused) return;
+      audio.autoplay = false;
+      if (!wantsPlay) {
+        wantsPlay = true;
+        clearInterval(monitor);
+        monitor = setInterval(check, 250);
+        resetClock();
+      }
+      meter.enable();
+      check();
+    };
+    audio.onpause = () => {
+      if (audio.paused && !audio.error && !audio.ended && wantsPlay) stop('paused');
+    };
+    audio.onended = () => stop('ended');
+    audio.onerror = () => stop('error');
+    slider.disabled = true;
     audio.src = mediaURL(t.audio);
     start();
   }

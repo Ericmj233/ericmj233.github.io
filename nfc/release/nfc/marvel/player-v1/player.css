@@ -177,7 +177,18 @@ h1.long { font-size: clamp(24px,min(2.55vw,4svh),48px); letter-spacing: .025em; 
 .sound { gap: 1vw; border-left: 1px solid var(--line); padding-left: var(--gap) }
 .sound svg { width: clamp(23px,2vw,36px) }
 #volume { width: min(10vw,180px) }
-#seek { min-width: 36px; flex: 1; width: 0 }
+#seek {
+  min-width: 36px; flex: 1; width: 0; touch-action: none;
+  --loaded: #547077;
+  background-image:
+    linear-gradient(to right,var(--mint) var(--fill,0%),transparent var(--fill,0%)),
+    var(--ranges,linear-gradient(#243c43,#243c43));
+}
+#seek:disabled { cursor: wait; opacity: .65 }
+#seek:active { cursor: grabbing }
+@media (pointer:coarse) {
+  #seek { height: 44px }
+}
 input[type=range] {
   appearance: none; margin: 0; height: 32px; cursor: pointer; border-radius: 10px;
   background: linear-gradient(to right,var(--mint) var(--fill,0%),#34535a var(--fill,0%)) center/100% 5px no-repeat;
