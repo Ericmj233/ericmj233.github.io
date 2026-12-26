@@ -23,7 +23,7 @@
     const Audio = window.AudioContext || window.webkitAudioContext;
     let ac, analyser, bins, frame, last = 0;
     let width, height, radius, ink, bands;
-    let failed = false;
+    let failed = false, hasSample = false;
 
     function size() {
       const dpr = Math.min(devicePixelRatio, 2);
@@ -37,16 +37,16 @@
       ink = ctx.createLinearGradient(0, -height / 2, 0, height / 2);
       ['#05ffc200','#00f59399','#8affdf','#00f59399','#05ffc200']
         .forEach((color, i) => ink.addColorStop(i / 4, color));
-      draw(false);
+      // Resizing clears the canvas. Redraw from the last sample, even on pause.
+      draw();
     }
-    function draw(live) {
+    function draw() {
       ctx.clearRect(-width / 2, -height / 2, width, height);
       const space = width / 2 - radius;
       const count = Math.max(18, Math.floor(space / 6));
       const step = space / count;
       ctx.fillStyle = ink;
-      if (live) {
-        analyser.getByteFrequencyData(bins);
+      if (hasSample) {
         // Logarithmic bands from the bass out to the treble on both sides.
         bands ??= Array.from({ length: count + 1 }, (_, n) =>
           Math.round(45 * 300 ** (n / count) * analyser.fftSize / ac.sampleRate));
@@ -55,7 +55,7 @@
       for (let i = 0; i < count; i++) {
         const x = i / count;
         let level;
-        if (live) {
+        if (hasSample) {
           const lo = bands[i];
           const hi = Math.min(bins.length, Math.max(lo + 1, bands[i + 1]));
           let peak = 0;
@@ -63,7 +63,7 @@
           level = Math.min(1, (peak / 235) ** 4);
           if (x < .3) bass += level;
         } else {
-          // A static trace while waiting for the first tap or paused.
+          // Placeholder before playback and after the track ends.
           level = (.09 + .44 * Math.sin(x * 8) ** 6) * (.22 + .78 * Math.sin(i * 7.7) ** 2);
         }
         const fade = Math.min(1, (1 - x) * 4, Math.max(0, x * 5 - .32));
@@ -76,14 +76,24 @@
       visual.style.setProperty('--beat', Math.min(1, bass / (count * .22)).toFixed(3));
     }
     function tick(time) {
-      if (time - last >= 30) { draw(true); last = time; }
+      if (audio.paused) return;
+      if (time - last >= 30) {
+        analyser.getByteFrequencyData(bins);
+        hasSample = true;
+        draw();
+        last = time;
+      }
       frame = requestAnimationFrame(tick);
     }
     function sync() {
       cancelAnimationFrame(frame);
-      if (analyser && ac.state === 'running' && !audio.paused && !audio.error &&
-          !document.hidden && !quiet.matches) frame = requestAnimationFrame(tick);
-      else draw(false);
+      if (audio.ended || audio.error || quiet.matches) {
+        hasSample = false;
+        draw();
+      } else if (analyser && ac.state === 'running' && !audio.paused && !document.hidden) {
+        frame = requestAnimationFrame(tick);
+      }
+      // Otherwise leave the last spectrum and halo on screen without sampling.
     }
     function connect() {
       if (!analyser && ac.state === 'running' && !failed) {
@@ -170,6 +180,8 @@
       <footer class="foot"><span data-ui="左下角"></span><span data-ui="右下角"></span></footer>
       <audio class="audio" id="audio" preload="auto" autoplay playsinline></audio>`;
     document.querySelectorAll('[data-ui]').forEach(el => { el.textContent = ui[el.dataset.ui]; });
+    // Only the mobile layout preserves this line break.
+    document.querySelector('.brand span').textContent = ui.左上文案.replace(/, +/, ',\n');
     $('brand').alt = ui.左上圆标;
     $('brand').src = mediaURL('XPIECE.png');
     $('title').textContent = t.title;
